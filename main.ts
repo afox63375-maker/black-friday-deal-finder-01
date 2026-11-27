@@ -9,9 +9,11 @@
 //   mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts
 //
 // The two folders it copies must already exist next to this file; the vendor
-// copy of makefun-frontend.ts is left exactly as the kit shipped it.
+// copy of makefun-frontend.ts is left exactly as the kit shipped it. The
+// output folder itself is never deleted — in the grader it is a mounted
+// volume, so only its contents are cleared before each hand-in.
 
-import { cpSync, existsSync, mkdirSync, rmSync, writeFileSync } from "node:fs";
+import { cpSync, existsSync, mkdirSync, readdirSync, rmSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { buildDossier } from "./vendor/makefun-frontend.ts";
@@ -24,15 +26,23 @@ const outputDir = process.env.MAKEFUN_OUTPUT_DIR ?? "/output";
 const siteDir = join(repoRoot, "app");
 const shotsDir = join(repoRoot, "screenshots");
 
-function freshDir(path) {
-  rmSync(path, { recursive: true, force: true });
+// Make the output folder ready for a fresh hand-in without ever touching
+// the folder itself: create it when it is missing, then delete only what
+// sits inside it, entry by entry. The folder must survive because the
+// grader mounts it as a volume — deleting the mount point itself fails —
+// while anything left over from an earlier run would be handed in too, so
+// each child (file or folder) is removed on its own before we copy in.
+function emptyOutput(path) {
   mkdirSync(path, { recursive: true });
+  for (const child of readdirSync(path)) {
+    rmSync(join(path, child), { recursive: true, force: true });
+  }
 }
 
-// Copy the site, then the screenshots, into a clean output folder. The
+// Copy the site, then the screenshots, into an emptied output folder. The
 // dossier is built from the copied files, never from the repository, so the
 // bytes the judge reads are exactly the bytes that were handed in.
-freshDir(outputDir);
+emptyOutput(outputDir);
 cpSync(siteDir, join(outputDir, "app"), { recursive: true });
 if (existsSync(shotsDir)) {
   cpSync(shotsDir, join(outputDir, "screenshots"), { recursive: true });

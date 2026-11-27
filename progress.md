@@ -32,6 +32,17 @@ Status: BUILD COMPLETE, locally verified. NOT submitted — no git init, no GitH
 - Dossier Totals: first load 4 files, 9,938 bytes gzip-9 (35,783 raw); whole app 4 files, 35,783 bytes.
 - No security-flag block encountered. Local HTTP server stopped after screenshots.
 
+## Fix: output dir tidak lagi dihapus (27 Nov 2026, setelah submit DITOLAK server)
+
+- **Penyebab penolakan:** submit pertama ditolak server — `run_completes` fail, program exit code 1 di grader. `main.ts` lama memanggil `freshDir()` = `rmSync(outputDir, {recursive:true, force:true})` lalu `mkdirSync`. Di grader `/output` adalah volume yang di-mount, jadi `rmSync` pada mount point itu sendiri gagal (EBUSY) → exception → exit 1. Lokal lolos karena `out` hanya direktori biasa.
+- **Perbaikan (main.ts saja):** `freshDir` diganti `emptyOutput` — `mkdirSync(path, {recursive:true})` bila belum ada, lalu baca isi dengan `readdirSync` dan `rmSync` tiap child (file maupun folder) dengan `recursive+force`. Direktori output itu sendiri tidak pernah dihapus, tapi perilaku "output bersih" tetap terjaga. Perilaku lain tidak berubah: salin `app/` + `screenshots/` dari samping `main.ts`, tulis `dossier.json` via `buildDossier` dari `vendor/makefun-frontend.ts` (vendor tidak diubah), `MAKEFUN_OUTPUT_DIR` tetap fallback ke `/output`. Ditulis dengan struktur/kata sendiri (4 edit di path repo), bukan copy dari starter kit atau entri lain.
+- **Hasil uji lokal (27 Nov 2026, Node v24.22.1):**
+  1. `mkdir -p out && MAKEFUN_OUTPUT_DIR=out node main.ts` → exit 0; dijalankan lagi ke `out` yang sama → exit 0 (idempotent).
+  2. File stale `out/STALE.txt` + folder stale `out/stale-dir/inner.txt` dibuat lalu run lagi → keduanya hilang, `dossier.json` tetap benar.
+  3. `sha256 out/dossier.json` = `a03f6aa899e9007c552abf2749490a79ee244871db4641712037c346b063b69a` — SAMA dengan nilai sebelum perbaikan (app/ + screenshots/ tidak berubah).
+  4. Tidak ada security flag yang memblokir selama perbaikan/uji.
+- Direktori uji `out/` dihapus setelah verifikasi. Status: SIAP untuk pipeline parent (git init/commit sudah ada di `.git` — parent yang lanjutkan submit; jangan submit ulang tanpa pipeline).
+
 ## Open items for parent
 
 - Pipeline steps left to parent: git init, public GitHub repo (afox63375-maker, named by slug) + About branding, usage export, bundle with parent session 18959c29, check, submit, verify.
