@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DealHunt — Real Black Friday Deals, Checked Today</title>
+<meta name="description" content="DealHunt: 36 real Black Friday deals, each checked on 27 Nov 2026 at its store, with an honest verdict on whether it is really a deal. Search, filter by category, store and discount, and sort by biggest saving.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-head">
+  <div class="site-head-inner">
+    <h1 class="brand">Deal<em>Hunt</em></h1>
+    <p class="tagline">Real Black Friday deals, checked today — with an honest verdict on every one.</p>
+  </div>
+</header>
+<main>
+  <section class="stats-strip" aria-label="Deal summary">
+    <div class="stat"><b id="stat-deals">–</b><span>Deals checked</span></div>
+    <div class="stat"><b id="stat-avg">–</b><span>Average discount</span></div>
+    <div class="stat"><b id="stat-stores">–</b><span>Stores</span></div>
+    <div class="stat"><b id="stat-cats">–</b><span>Categories</span></div>
+    <div class="stat"><b id="stat-lows">–</b><span>New lows</span></div>
+  </section>
+
+  <form class="controls" id="controls" action="#" onsubmit="return false">
+    <div class="control grow">
+      <label for="search">Search deals</label>
+      <input type="search" id="search" placeholder="Try “laptop”, “Dyson”, “LEGO”…">
+    </div>
+    <div class="control">
+      <label for="filter-category">Category</label>
+      <select id="filter-category"></select>
+    </div>
+    <div class="control">
+      <label for="filter-store">Store</label>
+      <select id="filter-store"></select>
+    </div>
+    <div class="control">
+      <label for="filter-discount">Min. discount</label>
+      <select id="filter-discount">
+        <option value="0">Any discount</option>
+        <option value="25">25% off or more</option>
+        <option value="40">40% off or more</option>
+        <option value="50">50% off or more</option>
+        <option value="60">60% off or more</option>
+      </select>
+    </div>
+    <div class="control">
+      <label for="sort">Sort by</label>
+      <select id="sort">
+        <option value="discount">Biggest discount</option>
+        <option value="price">Lowest price</option>
+        <option value="verdict">Best verdict first</option>
+        <option value="savings">Biggest saving ($)</option>
+      </select>
+    </div>
+    <button type="button" class="clear-btn" id="clear-filters">Clear filters</button>
+  </form>
+
+  <div class="result-line">
+    <h2>Black Friday deals — checked <span id="checked-date">27 Nov 2026</span></h2>
+    <span id="result-count"></span>
+  </div>
+
+  <section class="deal-grid" id="deal-list" aria-live="polite"></section>
+
+  <section class="how-it-works">
+    <h2>How to read a verdict</h2>
+    <p>Every deal on this page was found and checked on 27 November 2026. Each card names where the price was read and what makes it a real deal — or not.</p>
+    <ul class="legend">
+      <li><span class="verdict verdict-new-low">New low</span> — the lowest price seen for this product.</li>
+      <li><span class="verdict verdict-strong">Strong deal</span> — a genuinely large cut on a real list price.</li>
+      <li><span class="verdict verdict-routine">Routine sale</span> — a real cut, but small or on a soft list price.</li>
+    </ul>
+    <p>Where the same product is cheaper — or the same price — at another store, the card says so under “Also at”, so you can compare before you buy.</p>
+  </section>
+
+  <footer class="site-foot">
+    <h2>Sources &amp; checking</h2>
+    <p id="checked-note"></p>
+    <p>Deal roundups and store listings consulted on 27 Nov 2026:</p>
+    <ul id="source-list"></ul>
+    <p>DealHunt is an independent deal finder. Prices change fast on Black Friday — always confirm the price in your cart before you pay. Store links open the store's own search for the exact product.</p>
+  </footer>
+</main>
+<script type="module" src="app.js"></script>
+</body>
+</html>
